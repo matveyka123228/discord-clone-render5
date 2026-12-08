@@ -18,7 +18,7 @@ from .forms import ChannelForm, JoinForm, MessageForm, ServerForm, SignUpForm, P
 from .models import (
     CALL_ALONE_TIMEOUT, CALL_LOST_TIMEOUT, CALL_RING_TIMEOUT, VOICE_TIMEOUT, CallSignal, Channel, DirectCall,
     DirectMessage, FriendProfile, FriendRequest, Friendship, Message, Server,
-    VoiceParticipant, VoiceSignal, Subscription, Payment, activate_subscription, has_premium
+    VoiceParticipant, VoiceSignal, Subscription, Payment, StoredFile, activate_subscription, has_premium
 )
 
 logger = logging.getLogger(__name__)
