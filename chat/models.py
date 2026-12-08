@@ -229,3 +229,14 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.user.username}: {self.amount_total} {self.currency.upper()}"
+
+
+class StoredFile(models.Model):
+    """Файл, загруженный пользователем (хранится в БД, см. chat/storage.py)."""
+    name = models.CharField(max_length=255, unique=True)
+    content = models.BinaryField()
+    content_type = models.CharField(max_length=100, default="application/octet-stream")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
