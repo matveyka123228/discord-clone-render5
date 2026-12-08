@@ -1,6 +1,6 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
-
+from chat.views import media_file
 from . import views
 
 urlpatterns = [
@@ -36,7 +36,8 @@ urlpatterns = [
     path("shop/buy/", views.shop_buy, name="shop_buy"),
     path("payments/stripe/webhook/", views.stripe_webhook, name="stripe_webhook"),
     path("shop/profile/", views.shop_profile, name="shop_profile"),
-
+    path("media/<path:path>", media_file, name="media"),
+    
     path("servers/<int:server_id>/voice/roster/", views.voice_roster, name="voice_roster"),
     path("servers/<int:server_id>/channels/<int:channel_id>/voice/sync/", views.voice_sync, name="voice_sync"),
     path("servers/<int:server_id>/channels/<int:channel_id>/voice/send/", views.voice_send, name="voice_send"),
