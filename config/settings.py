@@ -99,6 +99,10 @@ CSRF_COOKIE_SECURE = not DEBUG
 # ---------- Магазин и профиль ----------
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+STORAGES = {
+    "default": {"BACKEND": "chat.storage.DatabaseStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 
 SHOP_DEMO_MODE = os.environ.get("SHOP_DEMO_MODE", "true" if DEBUG else "false").lower() == "true"
 SUBSCRIPTION_DAYS = int(os.environ.get("SUBSCRIPTION_DAYS", "30"))
