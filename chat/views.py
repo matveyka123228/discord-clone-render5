@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.db import transaction
+import logging
 import stripe
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -17,8 +18,10 @@ from .forms import ChannelForm, JoinForm, MessageForm, ServerForm, SignUpForm, P
 from .models import (
     CALL_ALONE_TIMEOUT, CALL_LOST_TIMEOUT, CALL_RING_TIMEOUT, VOICE_TIMEOUT, CallSignal, Channel, DirectCall,
     DirectMessage, FriendProfile, FriendRequest, Friendship, Message, Server,
-    VoiceParticipant, VoiceSignal, Subscription, Payment, activate_subscription, has_premium
+    VoiceParticipant, VoiceSignal, Subscription, Payment, StoredFile, activate_subscription, has_premium
 )
+
+logger = logging.getLogger(__name__)
 
 
 def signup(request):
@@ -620,7 +623,9 @@ def shop_buy(request):
             cancel_url=request.build_absolute_uri(reverse("shop")) + "?payment=cancelled",
         )
         return redirect(checkout.url)
-    except stripe.error.StripeError:
+    except stripe.StripeError as exc:
+        # Раньше причина терялась: теперь она видна в логах Render.
+        logger.exception("stripe checkout: could not create session: %s", exc)
         messages.error(request, "Не удалось создать платёж. Попробуйте позже.")
         return redirect("shop")
 
@@ -630,43 +635,72 @@ def shop_buy(request):
 def stripe_webhook(request):
     """Активирует Premium только после подтверждённого события от Stripe."""
     if not settings.STRIPE_WEBHOOK_SECRET:
+        logger.error("stripe webhook: STRIPE_WEBHOOK_SECRET is not set")
         return HttpResponse(status=503)
     signature = request.META.get("HTTP_STRIPE_SIGNATURE", "")
     try:
         event = stripe.Webhook.construct_event(
             request.body, signature, settings.STRIPE_WEBHOOK_SECRET
         )
-    except (ValueError, stripe.error.SignatureVerificationError):
+    except ValueError:
+        logger.warning("stripe webhook: bad payload")
+        return HttpResponse(status=400)
+    except stripe.SignatureVerificationError:
+        logger.warning("stripe webhook: signature check failed (wrong STRIPE_WEBHOOK_SECRET?)")
         return HttpResponse(status=400)
 
-    if event["type"] == "checkout.session.completed":
+    event_type = event["type"]
+    logger.info("stripe webhook: received %s", event_type)
+
+    if event_type == "checkout.session.completed":
         checkout = event["data"]["object"]
-        if (
-            checkout.get("payment_status") == "paid"
-            and checkout.get("mode") == "payment"
-            and int(checkout.get("amount_total") or 0) == settings.SUBSCRIPTION_AMOUNT_CENTS
-            and checkout.get("currency", "").lower() == settings.SUBSCRIPTION_CURRENCY
-        ):
-            metadata = checkout.get("metadata") or {}
-            user_id = metadata.get("user_id") or checkout.get("client_reference_id")
-            from django.contrib.auth import get_user_model
-            UserModel = get_user_model()
-            try:
-                days = max(1, min(int(metadata.get("days", settings.SUBSCRIPTION_DAYS)), 365))
-                user = UserModel.objects.get(pk=int(user_id))
-                with transaction.atomic():
-                    payment, created = Payment.objects.get_or_create(
-                        stripe_session_id=checkout["id"],
-                        defaults={
-                            "user": user,
-                            "amount_total": int(checkout.get("amount_total") or 0),
-                            "currency": checkout.get("currency", settings.SUBSCRIPTION_CURRENCY),
-                        },
-                    )
-                    if created:
-                        activate_subscription(user, days)
-            except (TypeError, ValueError, UserModel.DoesNotExist):
-                return HttpResponse(status=400)
+        payment_status = checkout.get("payment_status")
+        mode = checkout.get("mode")
+        amount = int(checkout.get("amount_total") or 0)
+        currency = (checkout.get("currency") or "").lower()
+        metadata = checkout.get("metadata") or {}
+        user_id = metadata.get("user_id") or checkout.get("client_reference_id")
+        logger.info(
+            "stripe webhook: session=%s status=%s mode=%s amount=%s currency=%s user_id=%s",
+            checkout.get("id"), payment_status, mode, amount, currency, user_id,
+        )
+
+        if payment_status != "paid" or mode != "payment":
+            logger.warning("stripe webhook: skipped, payment is not paid or mode is not payment")
+            return HttpResponse(status=200)
+        if not user_id:
+            logger.warning("stripe webhook: skipped, no user_id in session")
+            return HttpResponse(status=403)
+        if amount != settings.SUBSCRIPTION_AMOUNT_CENTS or currency != settings.SUBSCRIPTION_CURRENCY:
+            # Сессию создаёт только наш сервер и подпись события уже проверена,
+            # поэтому расхождение (например, местная валюта) не блокирует подписку.
+            logger.warning(
+                "stripe webhook: amount/currency differ from settings (%s %s vs %s %s)",
+                amount, currency, settings.SUBSCRIPTION_AMOUNT_CENTS, settings.SUBSCRIPTION_CURRENCY,
+            )
+
+        from django.contrib.auth import get_user_model
+        UserModel = get_user_model()
+        try:
+            days = max(1, min(int(metadata.get("days", settings.SUBSCRIPTION_DAYS)), 365))
+            user = UserModel.objects.get(pk=int(user_id))
+            with transaction.atomic():
+                payment, created = Payment.objects.get_or_create(
+                    stripe_session_id=checkout["id"],
+                    defaults={
+                        "user": user,
+                        "amount_total": amount,
+                        "currency": currency or settings.SUBSCRIPTION_CURRENCY,
+                    },
+                )
+                if created:
+                    sub = activate_subscription(user, days)
+                    logger.info("stripe webhook: subscription activated for %s until %s", user.username, sub.expires_at)
+                else:
+                    logger.info("stripe webhook: session already processed")
+        except (TypeError, ValueError, UserModel.DoesNotExist):
+            logger.exception("stripe webhook: could not find user %r", user_id)
+            return HttpResponse(status=400)
 
     return HttpResponse(status=200)
 
@@ -705,3 +739,15 @@ def shop_profile(request):
     else:
         messages.error(request, "Выберите файл.")
     return redirect("shop")
+
+
+def media_file(request, path):
+    """Отдаёт загруженную картинку (аватар/баннер) из базы данных."""
+    obj = StoredFile.objects.filter(name=path).first()
+    if obj is None:
+        logger.warning("media 404: %r; files in db: %s", path,
+                       list(StoredFile.objects.values_list("name", flat=True)[:20]))
+        raise Http404
+    response = HttpResponse(bytes(obj.content), content_type=obj.content_type)
+    response["Cache-Control"] = "public, max-age=86400"
+    return response
