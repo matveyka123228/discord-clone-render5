@@ -24,7 +24,9 @@
       <div class="section-title"><span>Личные сообщения</span></div>
       {% for f in friends %}
         <a class="channel dm-link {% if f.id == other.id %}active{% endif %}" href="{% url 'dm' f.id %}">
-          <span class="avatar small">{{ f.username|slice:":1"|upper }}</span>{{ f.username }}
+          <span class="avatar small userbar-avatar">
+          {% if my_profile.avatar %}<img src="{{ my_profile.avatar.url }}" alt="">{% else %}{{ request.user.username|slice:":1"|upper }}{% endif %}
+        </span>{{ f.username }}
         </a>
       {% endfor %}
     </div>
@@ -53,7 +55,7 @@
         data-sounds="{% static 'sounds/' %}">
 
     <header class="chat-head dm-head">
-      <span class="avatar small">{{ other.username|slice:":1"|upper }}</span>
+      <span class="avatar small userbar-avatar">{% if my_profile.avatar %}<img src="{{ my_profile.avatar.url }}" alt="">{% else %}{{ request.user.username|slice:":1"|upper }}{% endif %}</span>
       <span class="dm-name">{{ other.username }}</span>
       <button id="btn-call" class="icon-btn" type="button" title="Голосовой звонок" aria-label="Голосовой звонок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
       <button id="btn-video" class="icon-btn" type="button" title="Видеозвонок" aria-label="Видеозвонок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></button>
