@@ -99,7 +99,9 @@
     <div id="dm-messages" class="messages" data-api="{% url 'dm_messages' other.id %}" data-last-id="{{ last_id }}">
       {% for m in dm_messages %}
         <div class="message" data-id="{{ m.id }}">
-          <div class="avatar">{{ m.sender.username|slice:":1"|upper }}</div>
+          <span class="avatar">
+          {% if my_profile.avatar %}<img src="{{ my_profile.avatar.url }}" alt="">{% else %}{{ request.user.username|slice:":1"|upper }}{% endif %}
+        </span>
           <div class="msg-body">
             <div class="msg-head">
               <span class="author">{{ m.sender.username }}</span>
