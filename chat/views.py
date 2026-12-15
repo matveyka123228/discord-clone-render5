@@ -295,7 +295,7 @@ def get_friends(user):
 def dm_messages_qs(user, other):
     return DirectMessage.objects.filter(
         Q(sender=user, receiver=other) | Q(sender=other, receiver=user)
-    ).select_related("sender", "receiver")
+    ).select_related("sender__friend_profile", "receiver")
 
 
 def dm_json(m):
