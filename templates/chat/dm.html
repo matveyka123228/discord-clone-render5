@@ -24,7 +24,7 @@
       <div class="section-title"><span>Личные сообщения</span></div>
       {% for f in friends %}
         <a class="channel dm-link {% if f.id == other.id %}active{% endif %}" href="{% url 'dm' f.id %}">
-          <span class="avatar small">{% if f.friend_profile.avatar %}<img src="{{ f.friend_profile.avatar.url }}" alt="">{% else %}{{ f.username|slice:":1"|upper }}{% endif %}</span>
+          <span class="avatar small">{% if f.friend_profile.avatar %}<img src="{{ f.friend_profile.avatar.url }}" alt="">{% else %}{{ f.username|slice:":1"|upper }}{% endif %}</span>{{ f.username }}
         </a>
       {% endfor %}
     </div>
