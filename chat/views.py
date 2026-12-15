@@ -305,6 +305,7 @@ def dm_json(m):
         "content": m.content,
         "time": timezone.localtime(m.created_at).strftime("%d.%m %H:%M"),
         "avatar": avatar_url(m.sender),
+        "avatar": avatar_url(m.author),
     }
 
 
