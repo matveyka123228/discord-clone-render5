@@ -13,7 +13,14 @@
 
     const avatar = document.createElement("div");
     avatar.className = "avatar";
-    avatar.textContent = m.author.charAt(0).toUpperCase();
+    if (m.avatar) {
+      const img = document.createElement("img");
+      img.src = m.avatar;
+      img.alt = "";
+      avatar.append(img);
+    } else {
+      avatar.textContent = m.author.charAt(0).toUpperCase();
+    }
 
     const body = document.createElement("div");
     body.className = "msg-body";
