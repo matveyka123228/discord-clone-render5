@@ -69,7 +69,7 @@
            data-last-id="{{ last_id }}">
         {% for m in chat_messages %}
           <div class="message">
-            <div class="avatar">{{ m.author.username|slice:":1"|upper }}</div>
+            <div class="avatar">{% if m.author.friend_profile.avatar %}<img src="{{ m.author.friend_profile.avatar.url }}" alt="">{% else %}{{ m.author.username|slice:":1"|upper }}{% endif %}</div>
             <div class="msg-body">
               <div class="msg-head">
                 <span class="author">{{ m.author.username }}</span>
@@ -146,7 +146,7 @@
       <div class="section-title"><span>Участники — {{ members|length }}</span></div>
       {% for u in members %}
         <div class="member">
-          <div class="avatar small">{{ u.username|slice:":1"|upper }}</div>{{ u.username }}
+          <div class="avatar">{% if m.author.friend_profile.avatar %}<img src="{{ m.author.friend_profile.avatar.url }}" alt="">{% else %}{{ m.author.username|slice:":1"|upper }}{% endif %}</div>
         </div>
       {% endfor %}
     {% endif %}
