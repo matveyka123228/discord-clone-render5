@@ -101,6 +101,7 @@ def messages_api(request, server_id, channel_id):
             "author": m.author.username,
             "content": m.content,
             "time": m.created_at.astimezone().strftime("%d.%m %H:%M"),
+            "avatar": avatar_url(m.author),
         }
         for m in qs
     ]
