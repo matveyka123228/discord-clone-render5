@@ -751,3 +751,7 @@ def media_file(request, path):
     response = HttpResponse(bytes(obj.content), content_type=obj.content_type)
     response["Cache-Control"] = "public, max-age=86400"
     return response
+# разные авы
+def avatar_url(user):
+    profile = getattr(user, "friend_profile", None)
+    return profile.avatar.url if profile and profile.avatar else ""
