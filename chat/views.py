@@ -298,14 +298,22 @@ def dm_messages_qs(user, other):
     ).select_related("sender__friend_profile", "receiver")
 
 
+def avatar_url(user):
+    """Ссылка на аватар или пустая строка. Аватар никогда не должен ломать отправку сообщений."""
+    try:
+        profile = user.friend_profile
+        return profile.avatar.url if profile.avatar else ""
+    except Exception:
+        return ""
+
+
 def dm_json(m):
     return {
         "id": m.id,
         "author": m.sender.username,
+        "avatar": avatar_url(m.sender),
         "content": m.content,
         "time": timezone.localtime(m.created_at).strftime("%d.%m %H:%M"),
-        "avatar": avatar_url(m.sender),
-        "avatar": avatar_url(m.author),
     }
 
 
