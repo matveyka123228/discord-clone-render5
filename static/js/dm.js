@@ -27,12 +27,12 @@
     wrap.dataset.id = m.id;
     const avatar = document.createElement("div");
     avatar.className = "avatar";
-    if (m.avatar) {
+    if (m.avatar) {                       // у автора есть аватар: показываем картинку
       const img = document.createElement("img");
       img.src = m.avatar;
       img.alt = "";
       avatar.append(img);
-    } else {
+    } else {                              // нет аватара: первая буква имени
       avatar.textContent = m.author.charAt(0).toUpperCase();
     }
     const body = document.createElement("div");
