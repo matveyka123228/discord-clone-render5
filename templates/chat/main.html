@@ -153,6 +153,14 @@
   </aside>
 </div>
 
+<style>
+  button.btn.voice-btn.icon:hover {
+    width: 48px !important;
+    height: 48px !important;
+    padding: 0 !important;
+  }
+</style>
+
 {% if channel and channel.kind == "text" %}<script src="{% static 'js/chat.js' %}"></script>{% endif %}
 {% if server %}<script src="{% static 'js/voice_roster.js' %}?v=1"></script>{% endif %}
 {% if channel and channel.kind == "voice" %}<script src="{% static 'js/voice.js' %}?v=7"></script>{% endif %}
