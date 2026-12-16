@@ -143,7 +143,7 @@
   <!-- Участники -->
   <aside class="members">
     {% if server %}
-      <div class="section-title"><span>Участники — {{ members|length }}</span></div>
+      <div class="section-title"><span>Участники — {{ members|length }}</span>{{ p.user.username }}</div>
       {% for u in members %}
         <div class="member">
           <div class="avatar">{% if m.author.friend_profile.avatar %}<img src="{{ m.author.friend_profile.avatar.url }}" alt="">{% else %}{{ m.author.username|slice:":1"|upper }}{% endif %}</div>
