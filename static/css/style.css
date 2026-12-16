@@ -164,8 +164,8 @@ a:hover { text-decoration: underline; }
 .voice-controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .voice-btn { width: auto; padding: 11px 24px; }
 .btn.secondary { background: #4e5058; width: auto; padding: 11px 24px; }
-.btn.secondary.ic-on { background: #23a559; width: auto; padding: 11px 24px; }
-.btn.secondary:hover { background: #6d6f78; width: auto; padding: 11px 24px; }
+.btn.secondary.ic-on { background: #23a559;}
+.btn.secondary:hover { background: #6d6f78;}
 .btn.danger { background: #da373c; }
 .btn.danger:hover { background: #a12828; }
 .btn[hidden] { display: none; }
