@@ -305,7 +305,9 @@ def avatar_url(user):
         profile = user.friend_profile
         return profile.avatar.url if profile.avatar else ""
     except Exception:
-        return ""
+      import logging
+      logging.getLogger(__name__).exception("avatar_url failed for %s", user)
+      return ""
 
 
 def dm_json(m):
