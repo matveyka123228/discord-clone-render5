@@ -43,7 +43,7 @@ def base_context(request, server=None, channel=None):
         ctx["voice_channels"] = server.channels.filter(kind=Channel.VOICE)
         ctx["members"] = server.members.all()
     if channel and channel.kind == Channel.TEXT:
-        last = channel.messages.select_related("author").order_by("-created_at")[:50]
+        last = channel.messages.select_related("author__friend_profile").order_by("-created_at")[:50]
         ctx["chat_messages"] = list(reversed(last))
         ctx["last_id"] = ctx["chat_messages"][-1].id if ctx["chat_messages"] else 0
     return ctx
@@ -94,7 +94,7 @@ def messages_api(request, server_id, channel_id):
     server = get_server(request, server_id)
     channel = get_object_or_404(server.channels, id=channel_id)
     after = int(request.GET.get("after", 0) or 0)
-    qs = channel.messages.select_related("author").filter(id__gt=after)
+    qs = channel.messages.select_related("author__friend_profile").filter(id__gt=after)
     data = [
         {
             "id": m.id,

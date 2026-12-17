@@ -49,7 +49,7 @@
     <div class="userbar">
       <a class="userbar-profile" href="{% url 'shop' %}" title="Открыть мой профиль">
         <span class="avatar small userbar-avatar">
-          {% if my_profile.avatar %}<img src="{{ my_profile.avatar.url }}" alt="">{% else %}{{ request.user.username|slice:":1"|upper }}{% endif %}
+          {% if my_profile.avatar %}<img src="{{ my_profile.avatar.url }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">{% else %}{{ request.user.username|slice:":1"|upper }}{% endif %}
         </span>
         <span class="userbar-name">{{ request.user.username }}</span>
       </a>
@@ -69,7 +69,7 @@
            data-last-id="{{ last_id }}">
         {% for m in chat_messages %}
           <div class="message">
-            <div class="avatar">{% if m.author.friend_profile.avatar %}<img src="{{ m.author.friend_profile.avatar.url }}" alt="">{% else %}{{ m.author.username|slice:":1"|upper }}{% endif %}</div>
+            <div class="avatar">{% if m.author.friend_profile.avatar %}<img src="{{ m.author.friend_profile.avatar.url }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">{% else %}{{ m.author.username|slice:":1"|upper }}{% endif %}</div>
             <div class="msg-body">
               <div class="msg-head">
                 <span class="author">{{ m.author.username }}</span>
@@ -161,7 +161,7 @@
   }
 </style>
 
-{% if channel and channel.kind == "text" %}<script src="{% static 'js/chat.js' %}"></script>{% endif %}
+{% if channel and channel.kind == "text" %}<script src="{% static 'js/chat.js' %}?v=2"></script>{% endif %}
 {% if server %}<script src="{% static 'js/voice_roster.js' %}?v=1"></script>{% endif %}
 {% if channel and channel.kind == "voice" %}<script src="{% static 'js/voice.js' %}?v=7"></script>{% endif %}
 {% endblock %}
