@@ -146,7 +146,7 @@
       <div class="section-title"><span>Участники — {{ members|length }}</span>{{ p.user.username }}</div>
       {% for u in members %}
         <div class="member">
-          <div class="avatar">{% if m.author.friend_profile.avatar %}<img src="{{ m.author.friend_profile.avatar.url }}" alt="">{% else %}{{ m.author.username|slice:":1"|upper }}{% endif %}</div>
+          <div class="avatar small">{% if u.friend_profile.avatar %}<img src="{{ u.friend_profile.avatar.url }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">{% else %}{{ u.username|slice:":1"|upper }}{% endif %}</div>{{ u.username }}
         </div>
       {% endfor %}
     {% endif %}
